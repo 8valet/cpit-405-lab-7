@@ -20,11 +20,28 @@ function showPhotos(container, photos) {
     image.alt = photo.alt_description || photo.description || 'Unsplash search result';
     image.loading = 'lazy';
     const caption = document.createElement('figcaption');
-    caption.textContent = photo.user?.name || 'Unknown photographer';
+    const photographerLink = document.createElement('a');
+    photographerLink.href = attributionUrl(photo.user?.links?.html);
+    photographerLink.textContent = photo.user?.name || 'Unknown photographer';
+    photographerLink.target = '_blank';
+    photographerLink.rel = 'noopener noreferrer';
+    const unsplashLink = document.createElement('a');
+    unsplashLink.href = attributionUrl(photo.links?.html);
+    unsplashLink.textContent = 'Unsplash';
+    unsplashLink.target = '_blank';
+    unsplashLink.rel = 'noopener noreferrer';
+    caption.append('Photo by ', photographerLink, ' on ', unsplashLink);
     figure.append(image, caption);
     return figure;
   });
   container.replaceChildren(...items);
+}
+
+function attributionUrl(value) {
+  const url = new URL(value || '/', 'https://unsplash.com/');
+  url.searchParams.set('utm_source', 'cpit405_lab7');
+  url.searchParams.set('utm_medium', 'referral');
+  return url.href;
 }
 
 function endpoint(query, key) {
