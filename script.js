@@ -81,7 +81,7 @@ form.addEventListener('submit', async (event) => {
   if (!query || !key || !container || !requestMethods[method]) return;
 
   container.replaceChildren();
-  statusMessage.textContent = `Searching with ${button.textContent}…`;
+  statusMessage.textContent = `Searching with ${button.textContent}...`;
   button.disabled = true;
   try {
     const photos = await requestMethods[method](query, key);
