@@ -7,6 +7,12 @@ const panels = {
 };
 
 function showPhotos(container, photos) {
+  if (photos.length === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.textContent = 'No photos found for this search.';
+    container.replaceChildren(emptyMessage);
+    return;
+  }
   const items = photos.map((photo) => {
     const figure = document.createElement('figure');
     const image = document.createElement('img');
@@ -14,7 +20,7 @@ function showPhotos(container, photos) {
     image.alt = photo.alt_description || photo.description || 'Unsplash search result';
     image.loading = 'lazy';
     const caption = document.createElement('figcaption');
-    caption.textContent = photo.user.name;
+    caption.textContent = photo.user?.name || 'Unknown photographer';
     figure.append(image, caption);
     return figure;
   });
@@ -58,18 +64,37 @@ async function requestWithAsyncAwait(query, key) {
   return data.results;
 }
 
+const requestMethods = {
+  xhr: requestWithXhr,
+  promise: requestWithPromises,
+  async: requestWithAsyncAwait,
+};
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const query = document.querySelector('#query').value.trim();
   const key = document.querySelector('#access-key').value.trim();
-  statusMessage.textContent = 'Searching with all three request methods…';
-  for (const panel of Object.values(panels)) panel.replaceChildren();
-  const jobs = [
-    requestWithXhr(query, key).then((photos) => showPhotos(panels.xhr, photos)),
-    requestWithPromises(query, key).then((photos) => showPhotos(panels.promise, photos)),
-    requestWithAsyncAwait(query, key).then((photos) => showPhotos(panels.async, photos)),
-  ];
-  const outcomes = await Promise.allSettled(jobs);
-  const failed = outcomes.filter((result) => result.status === 'rejected');
-  statusMessage.textContent = failed.length ? `${3 - failed.length} request(s) succeeded. ${failed[0].reason.message}` : 'All three request methods succeeded.';
+  const method = event.submitter?.value || 'xhr';
+  const container = panels[method];
+  const button = event.submitter || form.querySelector('button[value="xhr"]');
+
+  if (!query || !key || !container || !requestMethods[method]) return;
+
+  container.replaceChildren();
+  statusMessage.textContent = `Searching with ${button.textContent}…`;
+  button.disabled = true;
+  try {
+    const photos = await requestMethods[method](query, key);
+    showPhotos(container, photos);
+    statusMessage.textContent = `${button.textContent}: ${photos.length} photo(s) found.`;
+  } catch (error) {
+    const message = document.createElement('p');
+    message.setAttribute('role', 'alert');
+    message.textContent = `Search failed: ${error.message}`;
+    container.replaceChildren(message);
+    statusMessage.textContent = `${button.textContent} failed.`;
+  } finally {
+    button.disabled = false;
+  }
 });
+
