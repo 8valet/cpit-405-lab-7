@@ -3,11 +3,12 @@
 body { margin: 0; padding: 2rem 1rem; }
 main { max-width: 1100px; margin: auto; padding: clamp(1rem, 4vw, 2rem); background: white; border: 1px solid #dce3e8; border-radius: 14px; }
 .eyebrow { color: #47677a; font-size: .8rem; font-weight: bold; letter-spacing: .1em; text-transform: uppercase; }
-form { display: grid; gap: .55rem; max-width: 720px; }
+form { display: grid; gap: .55rem; max-width: 920px; }
 input, button { min-height: 42px; padding: .65rem .75rem; border: 1px solid #bdc9d1; border-radius: 6px; font: inherit; }
-.search-row { display: flex; gap: .6rem; }
-.search-row input { flex: 1; min-width: 0; }
-button { border-color: #194e62; background: #194e62; color: white; cursor: pointer; }
+.search-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .25rem; }
+button { flex: 1 1 220px; border-color: #194e62; background: #194e62; color: white; cursor: pointer; }
+button:hover { background: #103b4c; }
+button:disabled { opacity: .6; cursor: wait; }
 .results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 article { min-width: 0; padding: .8rem; border: 1px solid #dce3e8; border-radius: 8px; }
 h2 { font-size: 1rem; }
@@ -16,3 +17,4 @@ h2 { font-size: 1rem; }
 .gallery img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 5px; }
 .gallery figcaption { color: #64717b; font-size: .75rem; }
 @media (max-width: 760px) { .results { grid-template-columns: 1fr; } }
+
